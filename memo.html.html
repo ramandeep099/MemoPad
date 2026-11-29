@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memo — Retro Live Notepad</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Playfair Display (Retro Editorial), Courier Prime (Typewriter), IBM Plex Mono, Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: {
+                            50: '#FAF6F0',
+                            100: '#F5EFE6',
+                            200: '#EAE0D0',
+                            300: '#D8C9B4',
+                            400: '#B8A48A',
+                        },
+                        walnut: {
+                            900: '#2B2118',
+                            800: '#3D2F23',
+                            700: '#524031',
+                            500: '#7A6552',
+                            400: '#9C8773',
+                        },
+                        terracotta: {
+                            DEFAULT: '#C85A32',
+                            hover: '#B04A25',
+                            light: '#F5E1D8',
+                        },
+                        mustard: {
+                            DEFAULT: '#D4A359',
+                            light: '#F7EEDB',
+                            dark: '#9E7332',
+                        }
+                    },
+                    fontFamily: {
+                        editorial: ['"Playfair Display"', 'Georgia', 'serif'],
+                        typewriter: ['"Courier Prime"', '"IBM Plex Mono"', 'monospace'],
+                        mono: ['"IBM Plex Mono"', 'monospace'],
+                        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'retro': '3px 3px 0px #2B2118',
+                        'retro-sm': '2px 2px 0px #2B2118',
+                        'retro-terracotta': '3px 3px 0px #C85A32',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Subtle vintage paper grain & scrollbar */
+        body {
+            background-color: #FAF6F0;
+            background-image: radial-gradient(#D8C9B4 0.55px, transparent 0.55px);
+            background-size: 18px 18px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5EFE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #B8A48A;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7A6552;
+        }
+
+        /* Optional Ruled Notebook Lines for Writing Area */
+        .ruled-paper {
+            background-image: linear-gradient(to bottom, transparent 31px, rgba(184, 164, 138, 0.35) 32px);
+            background-size: 100% 32px;
+            line-height: 32px !important;
+        }
+
+        /* Tactile Retro Button Press Effect */
+        .btn-retro {
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+        }
+        .btn-retro:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #2B2118;
+        }
+
+        /* Clean Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-area, #printable-area * {
+                visibility: visible;
+            }
+            #printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 2rem;
+                background: white !important;
+                color: black !important;
+            }
+            #note-body-input {
+                background-image: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-walnut-900 font-sans antialiased selection:bg-mustard-light selection:text-walnut-900 overflow-hidden h-screen flex flex-col">
+
+    <!-- =====================================================================
+         1. RETRO AUTHENTICATION / MODE GATEWAY MODAL
+         ===================================================================== -->
+    <div id="auth-gateway" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-parchment-100/95 backdrop-blur-xs overflow-y-auto">
+        <div class="w-full max-w-md bg-parchment-50 border-2 border-walnut-900 rounded-2xl shadow-retro p-6 sm:p-8 my-auto relative">
+            
+            <!-- Top Vintage Stamp Badge -->
+            <div class="flex items-center justify-between mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-terracotta border-2 border-walnut-900 shadow-retro-sm text-parchment-50 flex items-center justify-center">
+                        <i class="ph-bold ph-typewriter text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-editorial text-3xl font-bold tracking-tight text-walnut-900 leading-none">Memo.</h1>
+                        <span class="font-mono text-[10px] uppercase tracking-widest text-walnut-500">Est. 2026 • Stationery Edition</span>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-md border border-walnut-900 bg-mustard-light font-mono text-[10px] font-semibold uppercase tracking-wider text-walnut-900">
+                    v2.0 Retro
+                </span>
+            </div>
+
+            <p class="font-typewriter text-xs text-walnut-700 leading-relaxed mb-5 border-l-2 border-terracotta pl-3">
+                A warm, distraction-free typewriter notepad. Sync your notes across devices via Cloud Account or write offline in Local Guest Mode.
+            </p>
+
+            <!-- Auth Mode Tabs (Sign In / Register) -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-parchment-200 border border-walnut-900 rounded-xl mb-5">
+                <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg font-mono text-xs font-semibold transition-all cursor-pointer bg-parchment-50 text-walnut-900 border border-walnut-900 shadow-2xs">
+                    Cloud Sign In
+                </button>
+                <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg font-mono text-xs font-semibold transition-all cursor-pointer text-walnut-500 hover:text-walnut-900">
+                    Create Account
+                </button>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="auth-error-box" class="hidden mb-4 p-3 rounded-xl bg-terracotta-light border border-terracotta text-terracotta text-xs font-medium flex items-start gap-2">
+                <i class="ph-bold ph-warning-circle text-base shrink-0 mt-0.5"></i>
+                <span id="auth-error-text">Invalid credentials.</span>
+            </div>
+
+            <!-- Email & Password Form -->
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                <div>
+                    <label class="block font-mono text-[11px] font-semibold uppercase tracking-wider text-walnut-700 mb-1">Email Address</label>
+                    <div class="relative">
+                        <i class="ph ph-envelope-simple absolute left-3.5 top-1/2 -translate-y-1/2 text-walnut-500"></i>
+                        <input type="email" id="auth-email" required placeholder="student@skduniversity.ac.in" class="w-full pl-10 pr-3.5 py-2.5 bg-parchment-100 border-2 border-walnut-900 rounded-xl font-mono text-xs text-walnut-900 placeholder-walnut-400 focus:bg-parchment-50 focus:border-terracotta outline-none transition-colors">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-mono text-[11px] font-semibold uppercase tracking-wider text-walnut-700 mb-1">Password</label>
+                    <div class="relative">
+                        <i class="ph ph-lock-key absolute left-3.5 top-1/2 -translate-y-1/2 text-walnut-500"></i>
+                        <input type="password" id="auth-password" required minlength="6" placeholder="••••••••" class="w-full pl-10 pr-3.5 py-2.5 bg-parchment-100 border-2 border-walnut-900 rounded-xl font-mono text-xs text-walnut-900 placeholder-walnut-400 focus:bg-parchment-50 focus:border-terracotta outline-none transition-colors">
+                    </div>
+                </div>
+
+                <button type="submit" id="auth-submit-btn" class="w-full py-3 px-4 bg-terracotta hover:bg-terracotta-hover text-parchment-50 border-2 border-walnut-900 rounded-xl shadow-retro-sm btn-retro font-mono text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer mt-2">
+                    <i class="ph-bold ph-cloud-arrow-up text-base"></i>
+                    <span id="auth-submit-text">Sign In & Sync Cloud</span>
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="relative my-5 flex items-center justify-center">
+                <div class="border-t border-parchment-300 w-full"></div>
+                <span class="bg-parchment-50 px-3 font-mono text-[10px] uppercase tracking-widest text-walnut-400">Or</span>
+                <div class="border-t border-parchment-300 w-full"></div>
+            </div>
+
+            <!-- Local Guest Mode Option -->
+            <button type="button" onclick="enterLocalGuestMode()" class="w-full py-2.5 px-4 bg-mustard-light hover:bg-mustard/30 text-walnut-900 border-2 border-walnut-900 rounded-xl shadow-retro-sm btn-retro font-mono text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer">
+                <i class="ph-bold ph-hard-drives text-base text-walnut-800"></i>
+                <span>Continue as Local Guest (Device Only)</span>
+            </button>
+
+            <!-- University Credit Footer -->
+            <div class="mt-6 pt-4 border-t border-parchment-200 text-center">
+                <p class="font-mono text-[10px] text-walnut-500">
+                    BCA Mini Project • <strong class="text-walnut-800">Shri Khushal Das University, Hanumangarh</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         2. MAIN APPLICATION WORKSPACE
+         ===================================================================== -->
+    <div id="app-workspace" class="hidden flex-1 h-full flex-col md:flex-row overflow-hidden">
+        
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-walnut-900/30 backdrop-blur-xs z-20 hidden md:hidden"></div>
+
+        <!-- Left Sidebar: Retro Index & Note Cards -->
+        <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-30 w-76 sm:w-80 bg-parchment-100 border-r-2 border-walnut-900 flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-300 ease-in-out">
+            
+            <!-- Brand Header & New Note -->
+            <div class="p-5 pb-3 border-b border-parchment-300">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-lg bg-terracotta border-2 border-walnut-900 shadow-retro-sm text-parchment-50 flex items-center justify-center">
+                            <i class="ph-bold ph-typewriter text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="font-editorial text-2xl font-bold tracking-tight text-walnut-900 leading-none">Memo.</h1>
+                            <span class="font-mono text-[10px] uppercase tracking-widest text-walnut-500">Typewriter Pad</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleSidebar(false)" class="md:hidden p-2 rounded-lg border border-walnut-900 bg-parchment-50 text-walnut-900" aria-label="Close menu">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+
+                <!-- New Note Tactile Button -->
+                <button onclick="createNewNote()" class="w-full py-2.5 px-4 bg-terracotta hover:bg-terracotta-hover text-parchment-50 border-2 border-walnut-900 rounded-xl shadow-retro-sm btn-retro font-mono text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="ph-bold ph-plus"></i>
+                    <span>New Sheet</span>
+                </button>
+
+                <!-- Search Input -->
+                <div class="relative mt-3.5">
+                    <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-walnut-500 text-sm"></i>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        oninput="handleSearch(this.value)"
+                        placeholder="Filter archive..." 
+                        class="w-full pl-9 pr-3 py-2 bg-parchment-50 border border-walnut-900 rounded-xl font-mono text-xs text-walnut-900 placeholder-walnut-400 focus:border-terracotta outline-none"
+                    >
+                </div>
+            </div>
+
+            <!-- Notes List Container -->
+            <div class="flex-1 overflow-y-auto p-3 space-y-2" id="notes-list">
+                <!-- Dynamic Retro Index Cards injected here -->
+            </div>
+
+            <!-- Sidebar Bottom: Account Mode Card & SKDU Credit -->
+            <div class="p-3.5 border-t-2 border-walnut-900 bg-parchment-200/70 space-y-2.5">
+                
+                <!-- Active Storage / Account Badge -->
+                <div class="p-2.5 rounded-xl bg-parchment-50 border border-walnut-900 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                        <div id="account-avatar" class="w-8 h-8 rounded-lg bg-mustard-light border border-walnut-900 flex items-center justify-center text-walnut-900 shrink-0">
+                            <i class="ph-bold ph-hard-drives text-sm"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <div class="flex items-center gap-1.5">
+                                <span id="storage-mode-badge" class="font-mono text-[10px] font-bold uppercase tracking-wider text-terracotta truncate">Local Device Storage</span>
+                            </div>
+                            <p id="account-identity-label" class="font-mono text-[11px] text-walnut-700 truncate">Guest Session</p>
+                        </div>
+                    </div>
+
+                    <!-- Switch Account / Sign Out Action -->
+                    <button id="auth-action-btn" onclick="handleAccountSwitchOrLogout()" class="px-2.5 py-1.5 rounded-lg border border-walnut-900 bg-parchment-100 hover:bg-terracotta hover:text-parchment-50 font-mono text-[10px] font-semibold transition-colors cursor-pointer shrink-0" title="Switch Account or Mode">
+                        Login
+                    </button>
+                </div>
+
+                <!-- University Info Trigger -->
+                <button onclick="toggleAboutModal(true)" class="w-full flex items-center justify-between px-2 py-1 text-left group cursor-pointer">
+                    <span class="font-mono text-[10px] text-walnut-700 group-hover:text-terracotta transition-colors truncate">
+                        BCA Project • SKD University
+                    </span>
+                    <i class="ph-bold ph-info text-xs text-walnut-500 group-hover:text-terracotta"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Editor Area -->
+        <main class="flex-1 flex flex-col h-full relative overflow-hidden">
+            
+            <!-- Top Retro Toolbar -->
+            <header class="h-16 px-4 md:px-8 border-b-2 border-walnut-900 bg-parchment-100/90 backdrop-blur-xs flex items-center justify-between gap-2 shrink-0 z-10">
+                
+                <!-- Left: Mobile Sidebar Toggle & Live Sync Pill -->
+                <div class="flex items-center gap-2.5">
+                    <button onclick="toggleSidebar()" class="md:hidden p-2 rounded-xl border-2 border-walnut-900 bg-parchment-50 shadow-retro-sm text-walnut-900" aria-label="Open archive">
+                        <i class="ph-bold ph-list text-base"></i>
+                    </button>
+
+                    <!-- Live Sync Status Pill -->
+                    <div id="save-status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-parchment-50 border border-walnut-900 font-mono text-[11px] font-medium text-walnut-800">
+                        <span id="save-dot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <span id="save-text">Saved Locally</span>
+                    </div>
+                </div>
+
+                <!-- Right: Typography Switcher, Ruled Lines Toggle & Tools -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    
+                    <!-- Font Family Switcher (Typewriter / Editorial / Sans) -->
+                    <div class="hidden sm:flex items-center bg-parchment-200 p-1 rounded-xl border border-walnut-900" title="Typeface Style">
+                        <button onclick="setEditorFont('typewriter')" id="font-btn-typewriter" class="px-2.5 py-1 rounded-lg font-typewriter text-xs font-bold transition-all cursor-pointer bg-parchment-50 text-walnut-900 border border-walnut-900">Typewriter</button>
+                        <button onclick="setEditorFont('editorial')" id="font-btn-editorial" class="px-2.5 py-1 rounded-lg font-editorial text-xs font-semibold transition-all cursor-pointer text-walnut-700 hover:text-walnut-900">Editorial</button>
+                        <button onclick="setEditorFont('sans')" id="font-btn-sans" class="px-2.5 py-1 rounded-lg font-sans text-xs font-medium transition-all cursor-pointer text-walnut-700 hover:text-walnut-900">Clean</button>
+                    </div>
+
+                    <!-- Toggle Notebook Ruled Lines -->
+                    <button onclick="toggleRuledLines()" id="ruled-toggle-btn" class="p-2 rounded-xl border border-walnut-900 bg-parchment-50 hover:bg-mustard-light text-walnut-900 transition-colors cursor-pointer" title="Toggle Ruled Notebook Lines">
+                        <i class="ph-bold ph-rows text-base"></i>
+                    </button>
+
+                    <!-- Copy to Clipboard -->
+                    <button onclick="copyNoteContent()" class="p-2 rounded-xl border border-walnut-900 bg-parchment-50 hover:bg-mustard-light text-walnut-900 transition-colors cursor-pointer" title="Copy Text">
+                        <i class="ph-bold ph-copy text-base"></i>
+                    </button>
+
+                    <!-- Export Dropdown -->
+                    <div class="relative" id="export-dropdown-container">
+                        <button onclick="toggleExportMenu()" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-walnut-900 bg-parchment-50 hover:bg-mustard-light text-walnut-900 transition-colors flex items-center gap-1.5 font-mono text-xs font-semibold cursor-pointer" title="Export Sheet">
+                            <i class="ph-bold ph-export text-base"></i>
+                            <span class="hidden lg:inline">Export</span>
+                        </button>
+                        
+                        <div id="export-menu" class="hidden absolute right-0 mt-2 w-48 bg-parchment-50 border-2 border-walnut-900 rounded-xl shadow-retro py-1.5 z-50">
+                            <button onclick="exportNote('txt')" class="w-full px-3.5 py-2 text-left font-mono text-xs font-medium text-walnut-900 hover:bg-mustard-light flex items-center gap-2.5 cursor-pointer">
+                                <i class="ph-bold ph-file-text text-terracotta"></i>
+                                <span>Plain Text (.txt)</span>
+                            </button>
+                            <button onclick="exportNote('md')" class="w-full px-3.5 py-2 text-left font-mono text-xs font-medium text-walnut-900 hover:bg-mustard-light flex items-center gap-2.5 cursor-pointer">
+                                <i class="ph-bold ph-markdown-logo text-terracotta"></i>
+                                <span>Markdown (.md)</span>
+                            </button>
+                            <div class="my-1 border-t border-parchment-300"></div>
+                            <button onclick="printNote()" class="w-full px-3.5 py-2 text-left font-mono text-xs font-medium text-walnut-900 hover:bg-mustard-light flex items-center gap-2.5 cursor-pointer">
+                                <i class="ph-bold ph-printer text-terracotta"></i>
+                                <span>Print Sheet</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Delete Note Button -->
+                    <button onclick="openDeleteModal()" class="p-2 rounded-xl border border-walnut-900 bg-parchment-50 hover:bg-terracotta hover:text-parchment-50 text-walnut-900 transition-colors cursor-pointer" title="Discard Sheet">
+                        <i class="ph-bold ph-trash text-base"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Paper Sheet Writing Canvas -->
+            <div id="printable-area" class="flex-1 overflow-y-auto px-4 sm:px-10 md:px-14 lg:px-20 py-6 md:py-10">
+                <div class="max-w-3xl mx-auto min-h-full bg-parchment-50 border-2 border-walnut-900 rounded-2xl shadow-retro p-6 sm:p-10 md:p-12 flex flex-col">
+                    
+                    <!-- Sheet Metadata Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-dashed border-parchment-400 font-mono text-[11px] text-walnut-500">
+                        <span class="flex items-center gap-1.5">
+                            <i class="ph-bold ph-calendar-blank text-terracotta"></i>
+                            <span id="note-date-display">Stamped today</span>
+                        </span>
+                        <span id="sheet-storage-tag" class="px-2 py-0.5 rounded bg-parchment-200 text-walnut-800 uppercase tracking-wider text-[10px]">
+                            Local Copy
+                        </span>
+                    </div>
+
+                    <!-- Retro Editorial Note Title -->
+                    <input 
+                        type="text" 
+                        id="note-title-input" 
+                        oninput="handleNoteInput()"
+                        placeholder="Headline or Subject..." 
+                        class="w-full bg-transparent font-editorial text-3xl sm:text-4xl font-bold text-walnut-900 placeholder-parchment-400 outline-none border-none mb-5 leading-tight"
+                    >
+
+                    <!-- Main Note Body Textarea -->
+                    <textarea 
+                        id="note-body-input" 
+                        oninput="handleNoteInput()"
+                        placeholder="Begin typing your thoughts, class lectures, or algorithms..." 
+                        class="w-full flex-1 min-h-[360px] bg-transparent font-typewriter text-base sm:text-[17px] text-walnut-800 placeholder-walnut-400/70 outline-none border-none resize-none leading-8"
+                    ></textarea>
+                </div>
+            </div>
+
+            <!-- Bottom Typewriter Metrics Bar -->
+            <footer class="h-11 px-4 md:px-8 border-t-2 border-walnut-900 bg-parchment-100 flex items-center justify-between font-mono text-[11px] text-walnut-700 shrink-0">
+                <div class="flex items-center gap-4 sm:gap-6">
+                    <span><strong id="word-count" class="text-walnut-900">0</strong> words</span>
+                    <span><strong id="char-count" class="text-walnut-900">0</strong> chars</span>
+                    <span class="hidden sm:inline-flex items-center gap-1.5">
+                        <i class="ph-bold ph-hourglass-medium text-terracotta"></i>
+                        <span id="read-time">0 min read</span>
+                    </span>
+                </div>
+
+                <!-- Mobile Font Cycler -->
+                <button onclick="cycleMobileFont()" class="sm:hidden px-2.5 py-0.5 rounded border border-walnut-900 bg-parchment-50 text-[10px] font-semibold">
+                    Font: <span id="mobile-font-label">Typewriter</span>
+                </button>
+
+                <!-- University Credit -->
+                <button onclick="toggleAboutModal(true)" class="hidden md:inline-flex items-center gap-1.5 text-walnut-600 hover:text-terracotta transition-colors cursor-pointer">
+                    <span>Shri Khushal Das University, Hanumangarh • BCA</span>
+                    <i class="ph-bold ph-graduation-cap text-sm text-terracotta"></i>
+                </button>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Retro Toast Notification -->
+    <div id="toast" class="fixed bottom-14 right-6 z-50 transform translate-y-10 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-walnut-900 text-parchment-50 border-2 border-mustard px-4 py-2.5 rounded-xl shadow-retro-sm font-mono text-xs flex items-center gap-2.5">
+            <i class="ph-bold ph-check-circle text-mustard text-base"></i>
+            <span id="toast-message">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Custom Delete Confirmation Modal -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-walnut-900/40 backdrop-blur-xs">
+        <div class="bg-parchment-50 border-2 border-walnut-900 rounded-2xl shadow-retro max-w-sm w-full p-6">
+            <div class="w-11 h-11 rounded-xl bg-terracotta-light border-2 border-walnut-900 text-terracotta flex items-center justify-center mb-4">
+                <i class="ph-bold ph-trash text-xl"></i>
+            </div>
+            <h3 class="font-editorial text-2xl font-bold text-walnut-900 mb-1.5">Discard this sheet?</h3>
+            <p class="font-typewriter text-xs text-walnut-700 mb-6 leading-relaxed">
+                This action is permanent and will remove the note from your active storage.
+            </p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl border border-walnut-900 bg-parchment-100 hover:bg-parchment-200 font-mono text-xs font-semibold text-walnut-900 cursor-pointer">Keep Sheet</button>
+                <button onclick="confirmDeleteNote()" class="px-4 py-2 rounded-xl border-2 border-walnut-900 bg-terracotta hover:bg-terracotta-hover text-parchment-50 shadow-retro-sm btn-retro font-mono text-xs font-semibold cursor-pointer">Discard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BCA Mini-Project About Modal -->
+    <div id="about-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-walnut-900/40 backdrop-blur-xs">
+        <div class="bg-parchment-50 border-2 border-walnut-900 rounded-2xl shadow-retro max-w-md w-full p-6 sm:p-7 relative">
+            <button onclick="toggleAboutModal(false)" class="absolute top-5 right-5 p-1.5 rounded-lg border border-walnut-900 bg-parchment-100 hover:bg-terracotta hover:text-parchment-50 text-walnut-900 transition-colors cursor-pointer">
+                <i class="ph-bold ph-x"></i>
+            </button>
+
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-mustard-light border border-walnut-900 font-mono text-[11px] font-semibold text-walnut-900 mb-4">
+                <i class="ph-bold ph-graduation-cap text-terracotta"></i>
+                <span>BCA Mini-Project</span>
+            </div>
+
+            <h2 class="font-editorial text-2xl font-bold text-walnut-900 mb-2">Memo — Retro Live Notepad</h2>
+            <p class="font-typewriter text-xs text-walnut-700 leading-relaxed mb-5">
+                A hybrid cloud & offline notepad engineered for the Bachelor of Computer Applications (BCA) curriculum. Combines real-time cloud synchronization with resilient local device storage.
+            </p>
+
+            <div class="bg-parchment-100 border-2 border-walnut-900 rounded-xl p-4 space-y-2.5 mb-6 font-mono text-xs">
+                <div class="flex justify-between gap-2">
+                    <span class="text-walnut-500">University:</span>
+                    <span class="font-bold text-walnut-900 text-right">Shri Khushal Das University</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-walnut-500">Campus:</span>
+                    <span class="font-medium text-walnut-800">Hanumangarh, Rajasthan</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-walnut-500">Program:</span>
+                    <span class="font-medium text-walnut-800">BCA (Computer Applications)</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-walnut-500">Architecture:</span>
+                    <span class="font-semibold text-terracotta text-right">Firebase Auth/Firestore + LocalStorage</span>
+                </div>
+            </div>
+
+            <button onclick="toggleAboutModal(false)" class="w-full py-2.5 bg-walnut-900 hover:bg-walnut-800 text-parchment-50 border-2 border-walnut-900 rounded-xl shadow-retro-sm btn-retro font-mono text-xs font-semibold uppercase tracking-wider cursor-pointer">
+                Return to Desk
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         3. APPLICATION LOGIC & FIREBASE CLOUD + LOCAL GUEST ENGINE
+         ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword, 
+            createUserWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged,
+            signInWithCustomToken
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, 
+            collection, 
+            doc, 
+            setDoc, 
+            deleteDoc, 
+            onSnapshot 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // FIREBASE INITIALIZATION
+        // ==========================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'memo-retro-notepad';
+        let firebaseConfig = null;
+        let app = null;
+        let auth = null;
+        let db = null;
+        let isFirebaseAvailable = false;
+
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = JSON.parse(__firebase_config);
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                isFirebaseAvailable = true;
+            }
+        } catch (err) {
+            console.warn("Firebase config unavailable, falling back to Local Guest support:", err);
+        }
+
+        // ==========================================
+        // GLOBAL APPLICATION STATE
+        // ==========================================
+        const LOCAL_STORAGE_KEY = 'memo_retro_guest_notes_v1';
+        const SESSION_MODE_KEY = 'memo_retro_session_mode';
+
+        let storageMode = 'guest'; // 'cloud' | 'guest'
+        let currentUser = null;
+        let unsubscribeFirestore = null;
+
+        let notes = [];
+        let activeNoteId = null;
+        let searchQuery = '';
+        let saveTimeout = null;
+        let currentFont = 'typewriter';
+        let isRuled = false;
+        let authTabMode = 'login';
+
+        // Default starter note for new users/guests
+        function createStarterNote() {
+            return {
+                id: 'note_' + Date.now(),
+                title: 'Welcome to Memo — Retro Live Notepad',
+                body: `Built as a BCA Mini-Project at Shri Khushal Das University, Hanumangarh.\n\nDual-Storage Architecture:\n1. Cloud Account Sync: Register or Sign In with your email to store and sync notes across devices in real time.\n2. Local Guest Mode: Write offline with zero sign-up—your notes stay safely stored on this device.\n\nTry switching typefaces (Typewriter, Editorial, Clean), toggling ruled notebook lines in the top toolbar, or exporting your sheet as .txt or .md!`,
+                updatedAt: new Date().toISOString()
+            };
+        }
+
+        // ==========================================
+        // AUTHENTICATION & SESSION BOOTSTRAP
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (isFirebaseAvailable && auth) {
+                // Check if environment provides a custom auth token
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    try {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } catch (e) {
+                        console.warn("Custom token sign-in skipped:", e.message);
+                    }
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user && !user.isAnonymous) {
+                        currentUser = user;
+                        activateCloudMode(user);
+                    } else if (sessionStorage.getItem(SESSION_MODE_KEY) === 'guest') {
+                        enterLocalGuestMode();
+                    } else {
+                        showAuthGateway();
+                    }
+                });
+            } else {
+                if (sessionStorage.getItem(SESSION_MODE_KEY) === 'guest') {
+                    enterLocalGuestMode();
+                } else {
+                    showAuthGateway();
+                }
+            }
+        });
+
+        window.switchAuthTab = function(tab) {
+            authTabMode = tab;
+            const loginTab = document.getElementById('tab-login');
+            const regTab = document.getElementById('tab-register');
+            const submitText = document.getElementById('auth-submit-text');
+            hideAuthError();
+
+            if (tab === 'login') {
+                loginTab.className = 'py-2 rounded-lg font-mono text-xs font-semibold transition-all cursor-pointer bg-parchment-50 text-walnut-900 border border-walnut-900 shadow-2xs';
+                regTab.className = 'py-2 rounded-lg font-mono text-xs font-semibold transition-all cursor-pointer text-walnut-500 hover:text-walnut-900';
+                submitText.textContent = 'Sign In & Sync Cloud';
+            } else {
+                regTab.className = 'py-2 rounded-lg font-mono text-xs font-semibold transition-all cursor-pointer bg-parchment-50 text-walnut-900 border border-walnut-900 shadow-2xs';
+                loginTab.className = 'py-2 rounded-lg font-mono text-xs font-semibold transition-all cursor-pointer text-walnut-500 hover:text-walnut-900';
+                submitText.textContent = 'Register Cloud Account';
+            }
+        };
+
+        window.handleAuthSubmit = async function(e) {
+            e.preventDefault();
+            hideAuthError();
+
+            if (!isFirebaseAvailable || !auth) {
+                showAuthError("Cloud authentication service is unavailable in this preview. Please use Local Guest Mode.");
+                return;
+            }
+
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const submitBtn = document.getElementById('auth-submit-btn');
+            const submitText = document.getElementById('auth-submit-text');
+
+            submitBtn.disabled = true;
+            submitText.textContent = authTabMode === 'login' ? 'Signing In...' : 'Creating Account...';
+
+            try {
+                if (authTabMode === 'login') {
+                    const cred = await signInWithEmailAndPassword(auth, email, password);
+                    currentUser = cred.user;
+                    activateCloudMode(cred.user);
+                } else {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    currentUser = cred.user;
+                    activateCloudMode(cred.user);
+                }
+            } catch (error) {
+                console.error("Auth error:", error);
+                let msg = "Authentication failed. Please check your credentials.";
+                if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+                    msg = "Invalid email or password. Try again or register a new account.";
+                } else if (error.code === 'auth/email-already-in-use') {
+                    msg = "This email is already registered. Please switch to 'Cloud Sign In'.";
+                } else if (error.code === 'auth/weak-password') {
+                    msg = "Password must be at least 6 characters long.";
+                } else if (error.code === 'auth/operation-not-allowed') {
+                    msg = "Email/Password sign-in is not enabled on this Firebase project. Use Local Guest Mode.";
+                }
+                showAuthError(msg);
+            } finally {
+                submitBtn.disabled = false;
+                submitText.textContent = authTabMode === 'login' ? 'Sign In & Sync Cloud' : 'Register Cloud Account';
+            }
+        };
+
+        function showAuthError(message) {
+            const box = document.getElementById('auth-error-box');
+            document.getElementById('auth-error-text').textContent = message;
+            box.classList.remove('hidden');
+        }
+
+        function hideAuthError() {
+            document.getElementById('auth-error-box').classList.add('hidden');
+        }
+
+        function showAuthGateway() {
+            document.getElementById('auth-gateway').classList.remove('hidden');
+            document.getElementById('app-workspace').classList.add('hidden');
+            document.getElementById('app-workspace').classList.remove('flex');
+        }
+
+        function showWorkspace() {
+            document.getElementById('auth-gateway').classList.add('hidden');
+            document.getElementById('app-workspace').classList.remove('hidden');
+            document.getElementById('app-workspace').classList.add('flex');
+        }
+
+        // ==========================================
+        // CLOUD SYNC MODE (FIRESTORE)
+        // ==========================================
+        function activateCloudMode(user) {
+            storageMode = 'cloud';
+            sessionStorage.setItem(SESSION_MODE_KEY, 'cloud');
+            showWorkspace();
+
+            // Update UI Badges for Cloud Sync
+            document.getElementById('storage-mode-badge').textContent = 'Cloud Sync Active';
+            document.getElementById('storage-mode-badge').className = 'font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-700 truncate';
+            document.getElementById('account-identity-label').textContent = user.email || 'Cloud Account';
+            document.getElementById('account-avatar').innerHTML = '<i class="ph-bold ph-cloud-check text-sm text-emerald-700"></i>';
+            document.getElementById('auth-action-btn').textContent = 'Sign Out';
+            document.getElementById('sheet-storage-tag').textContent = 'Cloud Synced';
+            updateSaveIndicator('saved');
+
+            // Subscribe to Firestore user collection: /artifacts/{appId}/users/{userId}/notes
+            if (unsubscribeFirestore) unsubscribeFirestore();
+            const userNotesCol = collection(db, 'artifacts', appId, 'users', user.uid, 'notes');
+
+            unsubscribeFirestore = onSnapshot(userNotesCol, async (snapshot) => {
+                const fetchedNotes = [];
+                snapshot.forEach((docSnap) => {
+                    fetchedNotes.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                // Sort newest first in JS memory
+                fetchedNotes.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+                if (fetchedNotes.length === 0) {
+                    const starter = createStarterNote();
+                    notes = [starter];
+                    activeNoteId = starter.id;
+                    await saveNoteToCloud(starter);
+                } else {
+                    notes = fetchedNotes;
+                    if (!activeNoteId || !notes.some(n => n.id === activeNoteId)) {
+                        activeNoteId = notes[0].id;
+                    }
+                }
+
+                renderNotesList();
+                // Avoid overwriting active typing if user is currently focused in editor
+                const activeEl = document.activeElement;
+                if (activeEl !== document.getElementById('note-title-input') && activeEl !== document.getElementById('note-body-input')) {
+                    loadActiveNoteIntoEditor();
+                }
+            }, (error) => {
+                console.error("Firestore sync error:", error);
+                showToast("Cloud sync interrupted");
+            });
+        }
+
+        async function saveNoteToCloud(note) {
+            if (!currentUser || !db) return;
+            try {
+                const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', note.id);
+                await setDoc(noteRef, {
+                    title: note.title,
+                    body: note.body,
+                    updatedAt: note.updatedAt
+                });
+                updateSaveIndicator('saved');
+            } catch (err) {
+                console.error("Failed to save note to cloud:", err);
+                updateSaveIndicator('error');
+            }
+        }
+
+        async function deleteNoteFromCloud(noteId) {
+            if (!currentUser || !db) return;
+            try {
+                const noteRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'notes', noteId);
+                await deleteDoc(noteRef);
+            } catch (err) {
+                console.error("Failed to delete note from cloud:", err);
+            }
+        }
+
+        // ==========================================
+        // LOCAL GUEST MODE (DEVICE LOCALSTORAGE)
+        // ==========================================
+        window.enterLocalGuestMode = function() {
+            if (unsubscribeFirestore) {
+                unsubscribeFirestore();
+                unsubscribeFirestore = null;
+            }
+            storageMode = 'guest';
+            currentUser = null;
+            sessionStorage.setItem(SESSION_MODE_KEY, 'guest');
+            showWorkspace();
+
+            // Update UI Badges for Local Guest Mode
+            document.getElementById('storage-mode-badge').textContent = 'Local Device Storage';
+            document.getElementById('storage-mode-badge').className = 'font-mono text-[10px] font-bold uppercase tracking-wider text-terracotta truncate';
+            document.getElementById('account-identity-label').textContent = 'Guest Session (Offline)';
+            document.getElementById('account-avatar').innerHTML = '<i class="ph-bold ph-hard-drives text-sm text-walnut-900"></i>';
+            document.getElementById('auth-action-btn').textContent = 'Cloud Login';
+            document.getElementById('sheet-storage-tag').textContent = 'Local Device Copy';
+
+            loadGuestNotesFromStorage();
+            if (notes.length === 0) {
+                notes = [createStarterNote()];
+                saveGuestNotesToStorage();
+            }
+            activeNoteId = notes[0].id;
+            renderNotesList();
+            loadActiveNoteIntoEditor();
+            updateSaveIndicator('saved');
+            showToast('Local Guest Mode Active');
+        };
+
+        function loadGuestNotesFromStorage() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                notes = raw ? JSON.parse(raw) : [];
+            } catch (err) {
+                notes = [];
+            }
+        }
+
+        function saveGuestNotesToStorage() {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(notes));
+                updateSaveIndicator('saved');
+            } catch (err) {
+                updateSaveIndicator('error');
+            }
+        }
+
+        window.handleAccountSwitchOrLogout = async function() {
+            if (storageMode === 'cloud' && auth) {
+                if (unsubscribeFirestore) {
+                    unsubscribeFirestore();
+                    unsubscribeFirestore = null;
+                }
+                await signOut(auth);
+                sessionStorage.removeItem(SESSION_MODE_KEY);
+                notes = [];
+                activeNoteId = null;
+                showAuthGateway();
+                showToast('Signed out from Cloud');
+            } else {
+                // Guest wants to sign in or register
+                sessionStorage.removeItem(SESSION_MODE_KEY);
+                showAuthGateway();
+            }
+        };
+
+        // ==========================================
+        // NOTE CRUD & REAL-TIME AUTO-SAVE
+        // ==========================================
+        window.createNewNote = async function() {
+            const newNote = {
+                id: 'note_' + Date.now(),
+                title: '',
+                body: '',
+                updatedAt: new Date().toISOString()
+            };
+
+            notes.unshift(newNote);
+            activeNoteId = newNote.id;
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+
+            renderNotesList();
+            loadActiveNoteIntoEditor();
+            document.getElementById('note-title-input').focus();
+
+            if (storageMode === 'cloud') {
+                updateSaveIndicator('saving');
+                await saveNoteToCloud(newNote);
+            } else {
+                saveGuestNotesToStorage();
+            }
+
+            if (window.innerWidth < 768) {
+                toggleSidebar(false);
+            }
+        };
+
+        window.selectNote = function(id) {
+            activeNoteId = id;
+            renderNotesList();
+            loadActiveNoteIntoEditor();
+            if (window.innerWidth < 768) {
+                toggleSidebar(false);
+            }
+        };
+
+        window.handleNoteInput = function() {
+            const titleVal = document.getElementById('note-title-input').value;
+            const bodyVal = document.getElementById('note-body-input').value;
+
+            const idx = notes.findIndex(n => n.id === activeNoteId);
+            if (idx === -1) return;
+
+            notes[idx].title = titleVal;
+            notes[idx].body = bodyVal;
+            notes[idx].updatedAt = new Date().toISOString();
+
+            // Move edited note to top of list
+            const [updatedNote] = notes.splice(idx, 1);
+            notes.unshift(updatedNote);
+
+            updateLiveMetrics(bodyVal);
+            updateDateDisplay(updatedNote.updatedAt);
+            renderNotesList();
+
+            updateSaveIndicator('saving');
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(async () => {
+                if (storageMode === 'cloud') {
+                    await saveNoteToCloud(updatedNote);
+                } else {
+                    saveGuestNotesToStorage();
+                }
+            }, 400);
+        };
+
+        window.openDeleteModal = function() {
+            document.getElementById('delete-modal').classList.remove('hidden');
+            document.getElementById('delete-modal').classList.add('flex');
+        };
+
+        window.closeDeleteModal = function() {
+            document.getElementById('delete-modal').classList.add('hidden');
+            document.getElementById('delete-modal').classList.remove('flex');
+        };
+
+        window.confirmDeleteNote = async function() {
+            const deletedId = activeNoteId;
+            notes = notes.filter(n => n.id !== deletedId);
+
+            if (storageMode === 'cloud') {
+                await deleteNoteFromCloud(deletedId);
+            }
+
+            if (notes.length === 0) {
+                const fresh = {
+                    id: 'note_' + Date.now(),
+                    title: '',
+                    body: '',
+                    updatedAt: new Date().toISOString()
+                };
+                notes.push(fresh);
+                if (storageMode === 'cloud') {
+                    await saveNoteToCloud(fresh);
+                }
+            }
+
+            activeNoteId = notes[0].id;
+            if (storageMode === 'guest') {
+                saveGuestNotesToStorage();
+            }
+
+            renderNotesList();
+            loadActiveNoteIntoEditor();
+            closeDeleteModal();
+            showToast('Sheet discarded');
+        };
+
+        function updateSaveIndicator(state) {
+            const dot = document.getElementById('save-dot');
+            const text = document.getElementById('save-text');
+
+            if (state === 'saving') {
+                dot.className = 'w-2 h-2 rounded-full bg-mustard animate-pulse';
+                text.textContent = storageMode === 'cloud' ? 'Syncing to Cloud...' : 'Saving Locally...';
+            } else if (state === 'saved') {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-600';
+                text.textContent = storageMode === 'cloud' ? 'Saved to Cloud' : 'Saved Locally';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-terracotta';
+                text.textContent = 'Save Error';
+            }
+        }
+
+        // ==========================================
+        // RENDERING & LIVE METRICS
+        // ==========================================
+        function loadActiveNoteIntoEditor() {
+            const note = notes.find(n => n.id === activeNoteId);
+            if (!note) return;
+
+            document.getElementById('note-title-input').value = note.title || '';
+            document.getElementById('note-body-input').value = note.body || '';
+            updateDateDisplay(note.updatedAt);
+            updateLiveMetrics(note.body || '');
+        }
+
+        function renderNotesList() {
+            const listEl = document.getElementById('notes-list');
+            const q = searchQuery.toLowerCase();
+            const filtered = notes.filter(n => 
+                (n.title || '').toLowerCase().includes(q) || 
+                (n.body || '').toLowerCase().includes(q)
+            );
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-10 px-4 border border-dashed border-walnut-400 rounded-xl bg-parchment-50/50">
+                        <i class="ph ph-file-dashed text-2xl text-walnut-500 mb-1.5"></i>
+                        <p class="font-mono text-xs text-walnut-600">No matching sheets found.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(note => {
+                const isActive = note.id === activeNoteId;
+                const displayTitle = (note.title || '').trim() || 'Untitled Sheet';
+                const snippet = (note.body || '').trim().replace(/\n+/g, ' ') || 'Blank sheet...';
+                const dateTag = formatShortDate(note.updatedAt);
+
+                return `
+                    <button 
+                        onclick="selectNote('${note.id}')"
+                        class="w-full text-left p-3 rounded-xl transition-all cursor-pointer border ${
+                            isActive 
+                            ? 'bg-parchment-50 border-2 border-walnut-900 shadow-retro-sm' 
+                            : 'bg-parchment-50/60 hover:bg-parchment-50 border-parchment-300 hover:border-walnut-900'
+                        }"
+                    >
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <h4 class="font-editorial text-sm font-bold truncate ${
+                                isActive ? 'text-terracotta' : 'text-walnut-900'
+                            }">
+                                ${escapeHTML(displayTitle)}
+                            </h4>
+                            <span class="font-mono text-[10px] text-walnut-500 shrink-0">${dateTag}</span>
+                        </div>
+                        <p class="font-typewriter text-[11px] text-walnut-600 truncate">
+                            ${escapeHTML(snippet)}
+                        </p>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.handleSearch = function(val) {
+            searchQuery = val;
+            renderNotesList();
+        };
+
+        function updateLiveMetrics(text) {
+            const trimmed = text.trim();
+            const words = trimmed ? trimmed.split(/\s+/).length : 0;
+            const chars = text.length;
+            const readMins = Math.ceil(words / 200);
+
+            document.getElementById('word-count').textContent = words.toLocaleString();
+            document.getElementById('char-count').textContent = chars.toLocaleString();
+            document.getElementById('read-time').textContent = words === 0 ? '0 min read' : `${readMins} min read`;
+        }
+
+        function updateDateDisplay(iso) {
+            const d = new Date(iso);
+            const formatted = d.toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+            document.getElementById('note-date-display').textContent = 'Stamped ' + formatted;
+        }
+
+        function formatShortDate(iso) {
+            const d = new Date(iso);
+            const now = new Date();
+            if (d.toDateString() === now.toDateString()) {
+                return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            }
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        // ==========================================
+        // TYPOGRAPHY, RULED LINES & EXPORT ACTIONS
+        // ==========================================
+        window.setEditorFont = function(fontType) {
+            currentFont = fontType;
+            const bodyInput = document.getElementById('note-body-input');
+            bodyInput.classList.remove('font-typewriter', 'font-editorial', 'font-sans');
+            bodyInput.classList.add(`font-${fontType}`);
+
+            ['typewriter', 'editorial', 'sans'].forEach(type => {
+                const btn = document.getElementById(`font-btn-${type}`);
+                if (type === fontType) {
+                    btn.classList.add('bg-parchment-50', 'text-walnut-900', 'border', 'border-walnut-900');
+                    btn.classList.remove('text-walnut-700');
+                } else {
+                    btn.classList.remove('bg-parchment-50', 'text-walnut-900', 'border', 'border-walnut-900');
+                    btn.classList.add('text-walnut-700');
+                }
+            });
+
+            const labels = { typewriter: 'Typewriter', editorial: 'Editorial', sans: 'Clean' };
+            document.getElementById('mobile-font-label').textContent = labels[fontType];
+        };
+
+        window.cycleMobileFont = function() {
+            const order = ['typewriter', 'editorial', 'sans'];
+            const next = order[(order.indexOf(currentFont) + 1) % order.length];
+            setEditorFont(next);
+        };
+
+        window.toggleRuledLines = function() {
+            isRuled = !isRuled;
+            const bodyInput = document.getElementById('note-body-input');
+            const btn = document.getElementById('ruled-toggle-btn');
+
+            if (isRuled) {
+                bodyInput.classList.add('ruled-paper');
+                btn.classList.add('bg-mustard-light');
+                btn.classList.remove('bg-parchment-50');
+                showToast('Ruled notebook lines enabled');
+            } else {
+                bodyInput.classList.remove('ruled-paper');
+                btn.classList.remove('bg-mustard-light');
+                btn.classList.add('bg-parchment-50');
+                showToast('Plain paper enabled');
+            }
+        };
+
+        window.toggleExportMenu = function() {
+            document.getElementById('export-menu').classList.toggle('hidden');
+        };
+
+        document.addEventListener('click', (e) => {
+            const container = document.getElementById('export-dropdown-container');
+            const menu = document.getElementById('export-menu');
+            if (container && !container.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        window.exportNote = function(ext) {
+            document.getElementById('export-menu').classList.add('hidden');
+            const note = notes.find(n => n.id === activeNoteId);
+            if (!note) return;
+
+            const title = (note.title || '').trim() || 'Memo-Sheet';
+            const filename = title.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+            const content = ext === 'md' 
+                ? `# ${title}\n\n${note.body || ''}` 
+                : `${title.toUpperCase()}\n${'='.repeat(title.length)}\n\n${note.body || ''}`;
+
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${filename}.${ext}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(`Exported as .${ext}`);
+        };
+
+        window.copyNoteContent = function() {
+            const title = document.getElementById('note-title-input').value.trim();
+            const body = document.getElementById('note-body-input').value;
+            const text = title ? `${title}\n\n${body}` : body;
+
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('Copied sheet to clipboard');
+            } catch (e) {
+                showToast('Copy failed');
+            }
+            document.body.removeChild(temp);
+        };
+
+        window.printNote = function() {
+            document.getElementById('export-menu').classList.add('hidden');
+            window.print();
+        };
+
+        // ==========================================
+        // UI HELPERS
+        // ==========================================
+        window.toggleSidebar = function(force) {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            const isOpen = !sidebar.classList.contains('-translate-x-full');
+            const open = force !== undefined ? force : !isOpen;
+
+            if (open) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        };
+
+        window.toggleAboutModal = function(show) {
+            const modal = document.getElementById('about-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-10', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+            }, 2500);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+    </script>
+</body>
+</html>
